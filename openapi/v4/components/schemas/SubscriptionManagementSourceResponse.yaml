@@ -8,7 +8,11 @@ properties:
         type: array
         items:
           type: string
-      annualUpgrade: {}
+      annualUpgrade:
+        type: object
+        nullable: true
+        x-go-type-skip-optional-pointer: false
+        additionalProperties: true
       createdAt: {}
       currentPlan:
         type: object
@@ -16,7 +20,10 @@ properties:
           name:
             type: string
           pricing: {}
-          recurlyPlan: {}
+          recurlyPlan:
+            type: string
+            nullable: true
+            x-go-type-skip-optional-pointer: false
           type:
             type: string
       endsAt: {}
@@ -25,7 +32,10 @@ properties:
       pausedAt: {}
       renewsAt: {}
       resumeAt: {}
-      state: {}
+      state:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
       upgrades:
         type: array
         items:
@@ -34,6 +44,8 @@ properties:
             entitlements:
               type: object
               properties:
+                summary:
+                  type: string
                 content:
                   type: object
                   properties:
@@ -71,6 +83,10 @@ properties:
               properties:
                 currency:
                   type: string
+                tax_rate:
+                  type: number
+                tax_included:
+                  type: boolean
                 per_period:
                   type: integer
                 setup:
@@ -86,7 +102,11 @@ properties:
         type: array
         items:
           type: string
-      annualUpgrade: {}
+      annualUpgrade:
+        type: object
+        nullable: true
+        x-go-type-skip-optional-pointer: false
+        additionalProperties: true
       createdAt: {}
       currentPlan:
         type: object
@@ -94,7 +114,10 @@ properties:
           name:
             type: string
           pricing: {}
-          recurlyPlan: {}
+          recurlyPlan:
+            type: string
+            nullable: true
+            x-go-type-skip-optional-pointer: false
           type:
             type: string
       endsAt: {}
@@ -103,7 +126,10 @@ properties:
       pausedAt: {}
       renewsAt: {}
       resumeAt: {}
-      state: {}
+      state:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
       upgrades:
         type: array
         items: {}

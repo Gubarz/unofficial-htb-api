@@ -1,5 +1,6 @@
 type: object
 properties:
+  category: {}
   active:
     type: boolean
   auth_user_has_blood: {}

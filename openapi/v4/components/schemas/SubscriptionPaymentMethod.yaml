@@ -1,0 +1,10 @@
+type: object
+properties:
+  type:
+    type: string
+  card_type:
+    type: string
+  last_four:
+    type: string
+  exp_month: {}
+  exp_year: {}

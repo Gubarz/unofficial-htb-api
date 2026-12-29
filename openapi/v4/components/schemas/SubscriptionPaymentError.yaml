@@ -1,0 +1,9 @@
+type: object
+properties:
+  error_code:
+    type: string
+  message:
+    type: string
+  token:
+    type: string
+    description: Token for an additional payment verification step.

@@ -6,6 +6,8 @@ get:
   responses:
     '200':
       $ref: ../components/responses/PublicProfileProlabProgressSourceResponse.yaml
+    '404':
+      $ref: ../components/responses/PublicProfileNotFound.yaml
   summary: Get public-profile Pro Lab progress
   tags:
     - User

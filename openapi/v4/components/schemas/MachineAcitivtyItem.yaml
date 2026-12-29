@@ -1,4 +1,7 @@
 properties:
+  avatar_url:
+    type: string
+    nullable: true
   blood_type:
     nullable: true
     type: string

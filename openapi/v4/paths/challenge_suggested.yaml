@@ -6,6 +6,8 @@ get:
       $ref: ../components/responses/ChallengeSuggestedResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '403':
+      $ref: ../components/responses/ChallengeSuggestionsForbidden.yaml
   summary: challenge Suggestion
   tags:
     - Challenges

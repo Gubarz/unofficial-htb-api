@@ -6,6 +6,8 @@ get:
       $ref: ../components/responses/MachineWalkthroughRandomResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '403':
+      $ref: ../components/responses/ContentForbidden.yaml
   summary: Get Random Walkthrough
   tags:
     - Machines

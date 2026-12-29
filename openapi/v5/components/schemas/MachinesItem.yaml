@@ -1,5 +1,7 @@
 description: Schema definition for a Machine card
 properties:
+  hasWriteup:
+    type: boolean
   id:
     type: integer
   name:

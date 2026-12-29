@@ -3,6 +3,8 @@ properties:
   entitlements:
     type: object
     properties:
+      summary:
+        type: string
       content:
         type: object
         properties:

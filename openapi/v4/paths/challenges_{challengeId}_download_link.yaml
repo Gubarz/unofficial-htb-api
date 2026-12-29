@@ -8,6 +8,8 @@ get:
       $ref: ../components/responses/DownloadLinkResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '403':
+      $ref: ../components/responses/ContentForbidden.yaml
   summary: Download zip file related to a specific challenge
   tags:
     - Challenges

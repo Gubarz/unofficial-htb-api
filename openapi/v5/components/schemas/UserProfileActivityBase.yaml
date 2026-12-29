@@ -1,5 +1,9 @@
 type: object
 properties:
+  avatar_url:
+    type: string
+    nullable: true
+    x-go-name: AvatarUrlSnake
   type:
     type: string
   id:

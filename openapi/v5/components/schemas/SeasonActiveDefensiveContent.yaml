@@ -1,5 +1,11 @@
 type: object
 properties:
+  completion_points:
+    type: integer
+  is_active:
+    type: boolean
+  is_rated:
+    type: boolean
   id: {}
   name: {}
   type: {}

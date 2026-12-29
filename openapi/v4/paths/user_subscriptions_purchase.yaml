@@ -1,0 +1,17 @@
+post:
+  operationId: postSubscriptionPurchase
+  summary: Purchase a subscription
+  description: Submits a subscription purchase for the selected plan and currency.
+  tags:
+    - User
+  requestBody:
+    $ref: ../components/requestBodies/SubscriptionPurchaseRequest.yaml
+  responses:
+    2XX:
+      description: Purchase request succeeded.
+    '409':
+      $ref: ../components/responses/SubscriptionPaymentErrorResponse.yaml
+    '429':
+      description: Too many requests.
+    default:
+      $ref: ../components/responses/SubscriptionPaymentErrorResponse.yaml

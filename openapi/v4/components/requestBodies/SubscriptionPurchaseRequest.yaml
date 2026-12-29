@@ -1,0 +1,6 @@
+description: Subscription plan, currency and payment details.
+required: false
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/SubscriptionPurchaseRequest.yaml

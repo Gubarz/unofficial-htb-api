@@ -44,5 +44,11 @@ properties:
         type: string
       last:
         type: string
-      next: {}
-      prev: {}
+      next:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
+      prev:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false

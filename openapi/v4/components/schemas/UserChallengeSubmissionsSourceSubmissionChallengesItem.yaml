@@ -1,1 +1,12 @@
 description: A submitted challenge.
+type: object
+properties:
+  avatar_url:
+    type: string
+    nullable: true
+  category:
+    type: string
+  difficulty: {}
+  name: {}
+  status: {}
+  type: {}

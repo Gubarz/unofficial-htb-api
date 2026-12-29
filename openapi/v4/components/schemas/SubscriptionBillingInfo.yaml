@@ -1,0 +1,6 @@
+type: object
+properties:
+  billing_details:
+    $ref: ./SubscriptionBillingDetails.yaml
+  payment_method:
+    $ref: ./SubscriptionPaymentMethod.yaml

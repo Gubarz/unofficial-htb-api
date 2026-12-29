@@ -1,6 +1,11 @@
 description: Schema definition for Challenge
 properties:
-  file_password: {}
+  has_writeup:
+    type: boolean
+  file_password:
+    type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   predownload:
     type: string
   authUserHasReviewed:

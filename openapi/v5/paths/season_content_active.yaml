@@ -4,6 +4,8 @@ get:
   responses:
     '200':
       $ref: ../components/responses/SeasonActiveContentResponse.yaml
+    '400':
+      $ref: ../components/responses/SeasonNotFound.yaml
   summary: Get active seasonal content
   tags:
     - Season

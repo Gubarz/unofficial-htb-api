@@ -1,5 +1,7 @@
 description: Schema definition for Sherlock Item
 properties:
+  has_writeup:
+    type: boolean
   auth_user_has_reviewed:
     type: boolean
   avatar:

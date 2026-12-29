@@ -24,7 +24,10 @@ properties:
         type: integer
       joined_date:
         type: string
-      linkedin: {}
+      linkedin:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
       name:
         type: string
       next_rank:
@@ -68,9 +71,30 @@ properties:
             type: integer
       timezone:
         type: string
-      twitter: {}
-      university: {}
-      university_name: {}
+      twitter:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
+      university:
+        type: object
+        nullable: true
+        x-go-type-skip-optional-pointer: false
+        properties:
+          id:
+            type: integer
+          name:
+            type: string
+          country:
+            type: string
+          logo_thumb_url:
+            type: string
+          users_count:
+            type: integer
+        additionalProperties: true
+      university_name:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
       user_bloods:
         type: integer
       user_follows:

@@ -6,6 +6,8 @@ get:
       $ref: ../components/responses/SeasonMachineActiveResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '404':
+      $ref: ../components/responses/ActiveSeasonMachineNotFound.yaml
   summary: Get active machines for the current season
   tags:
     - Season

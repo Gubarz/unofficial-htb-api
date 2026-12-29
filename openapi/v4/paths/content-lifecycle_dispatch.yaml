@@ -1,0 +1,13 @@
+post:
+  operationId: postContentLifecycleDispatch
+  summary: Record a content lifecycle event
+  description: Reports a content interaction such as viewing a page or requesting a spawn.
+  tags:
+    - Platform
+  requestBody:
+    $ref: ../components/requestBodies/ContentLifecycleDispatchRequest.yaml
+  responses:
+    2XX:
+      description: Event submitted.
+    4XX:
+      description: The event request was rejected.

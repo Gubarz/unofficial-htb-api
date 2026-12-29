@@ -6,6 +6,7 @@ schema:
   enum:
     - release-date
     - name
+    - category_name
     - user-owns
     - system-owns
     - rating

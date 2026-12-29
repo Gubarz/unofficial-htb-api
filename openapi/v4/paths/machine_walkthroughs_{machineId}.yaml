@@ -8,6 +8,8 @@ get:
       $ref: ../components/responses/MachineWalkthroughsMachineIdResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '403':
+      $ref: ../components/responses/ContentForbidden.yaml
   summary: 'machine: list Walkthroughs'
   tags:
     - Machines

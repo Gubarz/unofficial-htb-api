@@ -15,8 +15,14 @@ properties:
     type: string
   description:
     type: string
-  facebook: {}
-  twitter: {}
+  facebook:
+    type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
+  twitter:
+    type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   discord:
     type: string
   is_respected: {}
@@ -26,13 +32,19 @@ properties:
     properties:
       id:
         type: integer
-      avatar_thumb: {}
+      avatar_thumb:
+        type: string
+        nullable: true
+        x-go-type-skip-optional-pointer: false
       name:
         type: string
     additionalProperties: true
   can_delete_avatar:
     type: boolean
-  cover_image_url: {}
+  cover_image_url:
+    type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   points:
     type: integer
   public:

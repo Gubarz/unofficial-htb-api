@@ -1,0 +1,6 @@
+description: Content and event identifiers.
+required: false
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/ContentLifecycleDispatchRequest.yaml

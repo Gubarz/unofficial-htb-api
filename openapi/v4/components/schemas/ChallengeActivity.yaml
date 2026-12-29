@@ -1,5 +1,8 @@
 description: Schema definition for Challenge Activity
 properties:
+  avatar_url:
+    type: string
+    nullable: true
   created_at:
     example: '2020-02-07T20:03:28.000000Z'
     format: date-time

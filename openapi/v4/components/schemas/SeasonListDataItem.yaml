@@ -1,4 +1,6 @@
 properties:
+  unique_players:
+    type: integer
   animation: {}
   content_id:
     type: string

@@ -8,6 +8,8 @@ get:
       $ref: ../components/responses/ChallengeWriteupResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
+    '403':
+      $ref: ../components/responses/ContentForbidden.yaml
   summary: Get a write-up for a challenge
   tags:
     - Challenges

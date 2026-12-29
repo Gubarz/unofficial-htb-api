@@ -1,0 +1,5 @@
+description: The public profile or requested results were not found.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Message.yaml

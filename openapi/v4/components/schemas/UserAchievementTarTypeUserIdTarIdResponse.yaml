@@ -1,5 +1,9 @@
 description: Schema definition for User Achievement Target Type User Id Target
 properties:
+  data:
+    $ref: ./UserAchievementData.yaml
+  challenge:
+    $ref: ./UserAchievementChallenge.yaml
   machine:
     $ref: ./UserAchievementMachineTypeUser.yaml
   own:

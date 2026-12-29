@@ -6,6 +6,8 @@ get:
   responses:
     '200':
       $ref: ../components/responses/PublicProfileFortressProgressSourceResponse.yaml
+    '404':
+      $ref: ../components/responses/PublicProfileNotFound.yaml
   summary: Get public-profile fortress progress
   tags:
     - User

@@ -100,6 +100,8 @@ paths:
     $ref: paths/container_start.yaml
   /container/stop:
     $ref: paths/container_stop.yaml
+  /content-lifecycle/dispatch:
+    $ref: paths/content-lifecycle_dispatch.yaml
   /fortress/{fortressId}:
     $ref: paths/fortress_{fortressId}.yaml
   /fortress/{fortressId}/flag:
@@ -356,12 +358,16 @@ paths:
     $ref: paths/user_subscriptions_balance.yaml
   /user/subscriptions/billing-history:
     $ref: paths/user_subscriptions_billing-history.yaml
+  /user/subscriptions/billing-info:
+    $ref: paths/user_subscriptions_billing-info.yaml
   /user/subscriptions/cancellation/reasons:
     $ref: paths/user_subscriptions_cancellation_reasons.yaml
   /user/subscriptions/manage/recurly:
     $ref: paths/user_subscriptions_manage_recurly.yaml
   /user/subscriptions/management:
     $ref: paths/user_subscriptions_management.yaml
+  /user/subscriptions/purchase:
+    $ref: paths/user_subscriptions_purchase.yaml
   /user/subscriptions/status/updated/recently:
     $ref: paths/user_subscriptions_status_updated_recently.yaml
   /user/subscriptions/thankyou:

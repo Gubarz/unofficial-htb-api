@@ -6,6 +6,8 @@ get:
   responses:
     '200':
       $ref: ../components/responses/PublicProfileChallengeProgressSourceResponse.yaml
+    '404':
+      $ref: ../components/responses/PublicProfileNotFound.yaml
   summary: Get public-profile challenge progress
   tags:
     - User

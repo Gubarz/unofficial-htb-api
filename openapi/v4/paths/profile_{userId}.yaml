@@ -6,6 +6,8 @@ get:
   responses:
     '200':
       $ref: ../components/responses/PublicProfileSourceResponse.yaml
+    '404':
+      $ref: ../components/responses/PublicProfileNotFound.yaml
   summary: Get a public profile
   tags:
     - User

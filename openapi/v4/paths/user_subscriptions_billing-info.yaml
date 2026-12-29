@@ -1,0 +1,28 @@
+get:
+  operationId: getSubscriptionBillingInfo
+  summary: Get subscription billing information
+  description: Returns the account's billing details and payment method.
+  tags:
+    - User
+  responses:
+    2XX:
+      $ref: ../components/responses/SubscriptionBillingInfoResponse.yaml
+    '404':
+      description: No billing information was found.
+put:
+  operationId: putSubscriptionBillingInfo
+  summary: Update subscription billing information
+  description: Updates billing details and returns the payment method.
+  tags:
+    - User
+  requestBody:
+    $ref: ../components/requestBodies/SubscriptionBillingUpdateRequest.yaml
+  responses:
+    2XX:
+      $ref: ../components/responses/SubscriptionBillingUpdateResultResponse.yaml
+    '409':
+      $ref: ../components/responses/SubscriptionPaymentErrorResponse.yaml
+    '429':
+      description: Too many requests.
+    default:
+      $ref: ../components/responses/SubscriptionPaymentErrorResponse.yaml

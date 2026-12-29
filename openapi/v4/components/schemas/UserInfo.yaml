@@ -1,5 +1,8 @@
 description: Schema definition for User Info
 properties:
+  billing_country_code:
+    type: string
+    nullable: true
   avatar:
     example: string
     type: string

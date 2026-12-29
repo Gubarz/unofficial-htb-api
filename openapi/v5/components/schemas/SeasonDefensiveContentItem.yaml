@@ -1,5 +1,6 @@
 type: object
 properties:
+  category: {}
   id: {}
   name: {}
   avatar: {}
@@ -24,6 +25,10 @@ properties:
   blood_points: {}
   total_points: {}
   rating: {}
-  ratingCount: {}
+  ratingCount:
+    x-go-name: RatingCountCamel
+  rating_count:
+    type: integer
+    nullable: true
 additionalProperties: true
 description: Defensive seasonal content.

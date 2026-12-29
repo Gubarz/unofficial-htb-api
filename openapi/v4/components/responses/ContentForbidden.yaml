@@ -1,0 +1,5 @@
+description: The account does not have access to this content.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Message.yaml

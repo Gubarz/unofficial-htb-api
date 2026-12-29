@@ -1,5 +1,7 @@
 description: Schema definition for Challenge List
 properties:
+  has_writeup:
+    type: boolean
   auth_user_has_reviewed:
     example: false
     type: boolean

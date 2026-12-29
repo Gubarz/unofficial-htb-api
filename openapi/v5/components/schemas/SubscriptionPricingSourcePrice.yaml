@@ -1,5 +1,9 @@
 type: object
 properties:
+  tax_rate:
+    type: number
+  tax_included:
+    type: boolean
   currency:
     type: string
   per_period:

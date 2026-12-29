@@ -1,0 +1,5 @@
+description: Challenge suggestions require VIP+ or Pro access.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Generic400Message.yaml

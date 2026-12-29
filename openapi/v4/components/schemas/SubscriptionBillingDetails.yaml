@@ -1,0 +1,20 @@
+type: object
+properties:
+  billing_first_name:
+    type: string
+  billing_last_name:
+    type: string
+  billing_address1:
+    type: string
+  billing_city:
+    type: string
+  billing_state:
+    type: string
+    nullable: true
+  billing_postal_code:
+    type: string
+  billing_country:
+    type: string
+  billing_vat_number:
+    type: string
+    nullable: true

@@ -1,7 +1,12 @@
 properties:
+  has_writeup:
+    type: boolean
   experience_points:
     type: integer
-  file_password: {}
+  file_password:
+    type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   predownload:
     type: string
   auth_user_has_reviewed:
@@ -33,6 +38,8 @@ properties:
     type: string
   mode:
     type: string
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   play_methods:
     $ref: ./StringArray.yaml
   rating:

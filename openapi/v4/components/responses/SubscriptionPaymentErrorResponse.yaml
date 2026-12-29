@@ -1,0 +1,5 @@
+description: Payment error or additional verification required.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/SubscriptionPaymentError.yaml

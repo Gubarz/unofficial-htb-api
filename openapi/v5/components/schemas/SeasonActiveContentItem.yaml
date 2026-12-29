@@ -1,5 +1,11 @@
 type: object
 properties:
+  completion_points:
+    type: integer
+  is_active:
+    type: boolean
+  is_rated:
+    type: boolean
   auth_user_has_root_blood:
     type: boolean
   auth_user_has_user_blood:

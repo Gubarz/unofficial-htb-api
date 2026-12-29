@@ -1,0 +1,6 @@
+description: Updated payment method and billing details.
+required: false
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/SubscriptionBillingUpdateRequest.yaml

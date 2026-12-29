@@ -1,0 +1,14 @@
+type: object
+allOf:
+  - $ref: ./SubscriptionBillingDetails.yaml
+  - $ref: ./SubscriptionPaymentFields.yaml
+  - type: object
+    properties:
+      plan_code:
+        type: string
+      currency:
+        type: string
+      coupon_code:
+        type: string
+      gift_card_code:
+        type: string

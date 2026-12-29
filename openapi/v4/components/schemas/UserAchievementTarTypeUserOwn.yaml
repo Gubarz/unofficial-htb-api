@@ -1,4 +1,6 @@
 properties:
+  is_blood:
+    type: boolean
   date:
     example: 14 Jul 2024
     type: string

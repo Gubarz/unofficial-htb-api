@@ -1,0 +1,8 @@
+description: No active season was found.
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        message:
+          type: string

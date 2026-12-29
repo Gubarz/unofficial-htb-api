@@ -13,4 +13,4 @@ post:
     2XX:
       $ref: ../components/responses/SourceAuthSubscriptionsUnspecifiedResponse.yaml
     default:
-      $ref: ../components/responses/SourceAuthSubscriptionsUnspecifiedResponse.yaml
+      $ref: ../components/responses/GenericError.yaml

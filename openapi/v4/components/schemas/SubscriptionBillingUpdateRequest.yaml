@@ -1,0 +1,8 @@
+type: object
+allOf:
+  - $ref: ./SubscriptionBillingDetails.yaml
+  - $ref: ./SubscriptionPaymentFields.yaml
+  - type: object
+    properties:
+      three_d_secure_action_token_id:
+        type: string

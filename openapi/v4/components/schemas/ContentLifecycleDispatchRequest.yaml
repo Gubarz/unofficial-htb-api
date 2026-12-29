@@ -1,0 +1,8 @@
+type: object
+properties:
+  id:
+    description: Identifier of the content associated with the event.
+  content_type:
+    type: string
+  event_type:
+    type: string

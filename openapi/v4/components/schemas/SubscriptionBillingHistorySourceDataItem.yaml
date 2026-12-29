@@ -1,7 +1,11 @@
 description: An invoice in the subscription billing history.
 type: object
 properties:
-  amount: {}
+  amount:
+    type: integer
+    format: int64
+    nullable: true
+    x-go-type-skip-optional-pointer: false
   date:
     type: string
   description:

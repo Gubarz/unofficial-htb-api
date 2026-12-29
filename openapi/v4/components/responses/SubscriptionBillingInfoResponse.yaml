@@ -1,0 +1,5 @@
+description: Billing details and current payment method.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/SubscriptionBillingInfo.yaml

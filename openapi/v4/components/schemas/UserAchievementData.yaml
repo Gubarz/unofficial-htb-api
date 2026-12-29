@@ -1,0 +1,10 @@
+type: object
+properties:
+  challenge:
+    $ref: ./UserAchievementChallenge.yaml
+  machine:
+    $ref: ./UserAchievementMachineTypeUser.yaml
+  own:
+    $ref: ./UserAchievementTarTypeUserOwn.yaml
+  user:
+    $ref: ./UserBasicInfo.yaml

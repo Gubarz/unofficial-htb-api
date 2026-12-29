@@ -1,5 +1,7 @@
 type: object
 properties:
+  total_season_sherlocks:
+    $ref: ./SeasonProgressCount.yaml
   flags_to_next_rank:
     $ref: ./SeasonProgressCount.yaml
   league:

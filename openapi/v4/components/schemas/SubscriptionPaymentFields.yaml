@@ -1,0 +1,10 @@
+type: object
+properties:
+  billing_token:
+    type: string
+  idempotency_key:
+    type: string
+  payment_method:
+    type: string
+  three_d_secure_action_result_token_id:
+    $ref: ./SourceSubscriptionThreeDSecureToken.yaml
