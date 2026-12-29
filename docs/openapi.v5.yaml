@@ -255,6 +255,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/SeasonActiveContentResponse'
+        '400':
+          $ref: '#/components/responses/SeasonNotFound'
       summary: Get active seasonal content
       tags:
         - Season
@@ -673,6 +675,8 @@ components:
     MachinesItem:
       description: Schema definition for a Machine card
       properties:
+        hasWriteup:
+          type: boolean
         id:
           type: integer
         name:
@@ -1599,6 +1603,10 @@ components:
     UserProfileActivityBase:
       type: object
       properties:
+        avatar_url:
+          type: string
+          nullable: true
+          x-go-name: AvatarUrlSnake
         type:
           type: string
         id:
@@ -1722,6 +1730,10 @@ components:
     SubscriptionPricingSourcePrice:
       type: object
       properties:
+        tax_rate:
+          type: number
+        tax_included:
+          type: boolean
         currency:
           type: string
         per_period:
@@ -1766,6 +1778,8 @@ components:
         entitlements:
           type: object
           properties:
+            summary:
+              type: string
             content:
               type: object
               properties:
@@ -1838,6 +1852,12 @@ components:
     SeasonActiveDefensiveContent:
       type: object
       properties:
+        completion_points:
+          type: integer
+        is_active:
+          type: boolean
+        is_rated:
+          type: boolean
         id: {}
         name: {}
         type: {}
@@ -1870,6 +1890,12 @@ components:
     SeasonActiveContentItem:
       type: object
       properties:
+        completion_points:
+          type: integer
+        is_active:
+          type: boolean
+        is_rated:
+          type: boolean
         auth_user_has_root_blood:
           type: boolean
         auth_user_has_user_blood:
@@ -1963,6 +1989,8 @@ components:
     SeasonDefensiveUserProgress:
       type: object
       properties:
+        total_season_sherlocks:
+          $ref: '#/components/schemas/SeasonProgressCount'
         flags_to_next_rank:
           $ref: '#/components/schemas/SeasonProgressCount'
         league:
@@ -2093,6 +2121,7 @@ components:
     SeasonDefensiveContentItem:
       type: object
       properties:
+        category: {}
         id: {}
         name: {}
         avatar: {}
@@ -2117,12 +2146,17 @@ components:
         blood_points: {}
         total_points: {}
         rating: {}
-        ratingCount: {}
+        ratingCount:
+          x-go-name: RatingCountCamel
+        rating_count:
+          type: integer
+          nullable: true
       additionalProperties: true
       description: Defensive seasonal content.
     SeasonContentItem:
       type: object
       properties:
+        category: {}
         active:
           type: boolean
         auth_user_has_blood: {}
@@ -6444,6 +6478,15 @@ components:
           schema:
             $ref: '#/components/schemas/SeasonActiveContentResponse'
       description: Current offensive and defensive seasonal content.
+    SeasonNotFound:
+      description: No active season was found.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
     SeasonUserRanksResponse:
       content:
         application/json:

@@ -148,6 +148,8 @@ paths:
           $ref: '#/components/responses/DownloadLinkResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ContentForbidden'
       summary: Download zip file related to a specific challenge
       tags:
         - Challenges
@@ -200,6 +202,8 @@ paths:
           $ref: '#/components/responses/ChallengeSuggestedResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ChallengeSuggestionsForbidden'
       summary: challenge Suggestion
       tags:
         - Challenges
@@ -214,6 +218,8 @@ paths:
           $ref: '#/components/responses/ChallengeWriteupResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ContentForbidden'
       summary: Get a write-up for a challenge
       tags:
         - Challenges
@@ -228,6 +234,8 @@ paths:
           $ref: '#/components/responses/ChallengeWriteupOfficialResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ContentForbidden'
       summary: Get Official PDF Writeup
       tags:
         - Challenges
@@ -336,6 +344,20 @@ paths:
       summary: Stops a Container
       tags:
         - Containers
+  /content-lifecycle/dispatch:
+    post:
+      operationId: postContentLifecycleDispatch
+      summary: Record a content lifecycle event
+      description: Reports a content interaction such as viewing a page or requesting a spawn.
+      tags:
+        - Platform
+      requestBody:
+        $ref: '#/components/requestBodies/ContentLifecycleDispatchRequest'
+      responses:
+        2XX:
+          description: Event submitted.
+        4XX:
+          description: The event request was rejected.
   /fortress/{fortressId}:
     get:
       description: Retrieves information related to /fortress/{fortress id}
@@ -521,6 +543,8 @@ paths:
           $ref: '#/components/responses/MachineWalkthroughRandomResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ContentForbidden'
       summary: Get Random Walkthrough
       tags:
         - Machines
@@ -547,6 +571,8 @@ paths:
           $ref: '#/components/responses/MachineWalkthroughsMachineIdResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '403':
+          $ref: '#/components/responses/ContentForbidden'
       summary: 'machine: list Walkthroughs'
       tags:
         - Machines
@@ -934,6 +960,8 @@ paths:
           $ref: '#/components/responses/SeasonMachineActiveResponse'
         '400':
           $ref: '#/components/responses/GenericError'
+        '404':
+          $ref: '#/components/responses/ActiveSeasonMachineNotFound'
       summary: Get active machines for the current season
       tags:
         - Season
@@ -1816,6 +1844,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileBadgesSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: List public-profile badges
       tags:
         - User
@@ -1828,6 +1858,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileChallengeProgressSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get public-profile challenge progress
       tags:
         - User
@@ -1840,6 +1872,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileFortressProgressSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get public-profile fortress progress
       tags:
         - User
@@ -1852,6 +1886,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileMachineProgressSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get public-profile machine progress
       tags:
         - User
@@ -1864,6 +1900,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileProlabProgressSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get public-profile Pro Lab progress
       tags:
         - User
@@ -1876,6 +1914,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileSherlockProgressSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get public-profile Sherlock progress
       tags:
         - User
@@ -1888,6 +1928,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PublicProfileSourceResponse'
+        '404':
+          $ref: '#/components/responses/PublicProfileNotFound'
       summary: Get a public profile
       tags:
         - User
@@ -2132,6 +2174,35 @@ paths:
       summary: List subscription billing history
       tags:
         - User
+  /user/subscriptions/billing-info:
+    get:
+      operationId: getSubscriptionBillingInfo
+      summary: Get subscription billing information
+      description: Returns the account's billing details and payment method.
+      tags:
+        - User
+      responses:
+        '404':
+          description: No billing information was found.
+        2XX:
+          $ref: '#/components/responses/SubscriptionBillingInfoResponse'
+    put:
+      operationId: putSubscriptionBillingInfo
+      summary: Update subscription billing information
+      description: Updates billing details and returns the payment method.
+      tags:
+        - User
+      requestBody:
+        $ref: '#/components/requestBodies/SubscriptionBillingUpdateRequest'
+      responses:
+        '409':
+          $ref: '#/components/responses/SubscriptionPaymentErrorResponse'
+        '429':
+          description: Too many requests.
+        2XX:
+          $ref: '#/components/responses/SubscriptionBillingUpdateResultResponse'
+        default:
+          $ref: '#/components/responses/SubscriptionPaymentErrorResponse'
   /user/subscriptions/cancellation/reasons:
     get:
       description: List subscription cancellation reasons.
@@ -2165,6 +2236,24 @@ paths:
       summary: Get subscription management details
       tags:
         - User
+  /user/subscriptions/purchase:
+    post:
+      operationId: postSubscriptionPurchase
+      summary: Purchase a subscription
+      description: Submits a subscription purchase for the selected plan and currency.
+      tags:
+        - User
+      requestBody:
+        $ref: '#/components/requestBodies/SubscriptionPurchaseRequest'
+      responses:
+        '409':
+          $ref: '#/components/responses/SubscriptionPaymentErrorResponse'
+        '429':
+          description: Too many requests.
+        2XX:
+          description: Purchase request succeeded.
+        default:
+          $ref: '#/components/responses/SubscriptionPaymentErrorResponse'
   /user/subscriptions/status/updated/recently:
     get:
       description: Check recent subscription-status updates.
@@ -2938,7 +3027,7 @@ paths:
         2XX:
           $ref: '#/components/responses/SourceAuthSubscriptionsUnspecifiedResponse'
         default:
-          $ref: '#/components/responses/SourceAuthSubscriptionsUnspecifiedResponse'
+          $ref: '#/components/responses/GenericError'
   /user/subscriptions/{subscriptionType}/cancel:
     post:
       summary: Cancel a subscription
@@ -3126,6 +3215,7 @@ components:
         enum:
           - release-date
           - name
+          - category_name
           - user-owns
           - system-owns
           - rating
@@ -3606,6 +3696,9 @@ components:
     ChallengeActivity:
       description: Schema definition for Challenge Activity
       properties:
+        avatar_url:
+          type: string
+          nullable: true
         created_at:
           example: '2020-02-07T20:03:28.000000Z'
           format: date-time
@@ -3769,7 +3862,12 @@ components:
     Challenge:
       description: Schema definition for Challenge
       properties:
-        file_password: {}
+        has_writeup:
+          type: boolean
+        file_password:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         predownload:
           type: string
         authUserHasReviewed:
@@ -4069,6 +4167,13 @@ components:
           type: boolean
       title: Challenge Suggested Response
       type: object
+    Generic400Message:
+      properties:
+        message:
+          type: string
+        status:
+          type: boolean
+      type: object
     OfficialWriteup:
       properties:
         filename:
@@ -4127,6 +4232,8 @@ components:
     ChallengeList:
       description: Schema definition for Challenge List
       properties:
+        has_writeup:
+          type: boolean
         auth_user_has_reviewed:
           example: false
           type: boolean
@@ -4471,6 +4578,15 @@ components:
           type: boolean
       title: Message
       type: object
+    ContentLifecycleDispatchRequest:
+      type: object
+      properties:
+        id:
+          description: Identifier of the content associated with the event.
+        content_type:
+          type: string
+        event_type:
+          type: string
     Company:
       description: Schema definition for Company
       properties:
@@ -4669,6 +4785,9 @@ components:
       type: object
     MachineAcitivtyItem:
       properties:
+        avatar_url:
+          type: string
+          nullable: true
         blood_type:
           nullable: true
           type: string
@@ -4911,9 +5030,20 @@ components:
     MachineProfileInfo:
       description: Schema definition for Machine Profile Info
       properties:
-        fileName: {}
-        filePassword: {}
-        fileSize: {}
+        hasWriteup:
+          type: boolean
+        fileName:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
+        filePassword:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
+        fileSize:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         playMethods:
           $ref: '#/components/schemas/StringArray'
         academy_modules:
@@ -4983,6 +5113,8 @@ components:
           type: string
         mode:
           type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         maker:
           $ref: '#/components/schemas/Maker'
         maker2:
@@ -6603,6 +6735,8 @@ components:
       type: object
     SeasonListDataItem:
       properties:
+        unique_players:
+          type: integer
         animation: {}
         content_id:
           type: string
@@ -7107,6 +7241,8 @@ components:
     SherlockItem:
       description: Schema definition for Sherlock Item
       properties:
+        has_writeup:
+          type: boolean
         auth_user_has_reviewed:
           type: boolean
         avatar:
@@ -7317,9 +7453,14 @@ components:
       type: object
     SherlockNamedItemData:
       properties:
+        has_writeup:
+          type: boolean
         experience_points:
           type: integer
-        file_password: {}
+        file_password:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         predownload:
           type: string
         auth_user_has_reviewed:
@@ -7351,6 +7492,8 @@ components:
           type: string
         mode:
           type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         play_methods:
           $ref: '#/components/schemas/StringArray'
         rating:
@@ -7699,13 +7842,6 @@ components:
         $ref: '#/components/schemas/TeamMember'
       title: Team Members Id Response
       type: array
-    Generic400Message:
-      properties:
-        message:
-          type: string
-        status:
-          type: boolean
-      type: object
     TracksCreator:
       type: object
       required:
@@ -7966,6 +8102,12 @@ components:
           type: string
       title: Team Information Profile Response
       type: object
+    UserAchievementChallenge:
+      type: object
+      properties:
+        avatar_url:
+          type: string
+          nullable: true
     UserAchievementMachineTypeUser:
       properties:
         avatar:
@@ -7983,6 +8125,8 @@ components:
       type: object
     UserAchievementTarTypeUserOwn:
       properties:
+        is_blood:
+          type: boolean
         date:
           example: 14 Jul 2024
           type: string
@@ -7997,9 +8141,24 @@ components:
         experience_points:
           type: integer
       type: object
+    UserAchievementData:
+      type: object
+      properties:
+        challenge:
+          $ref: '#/components/schemas/UserAchievementChallenge'
+        machine:
+          $ref: '#/components/schemas/UserAchievementMachineTypeUser'
+        own:
+          $ref: '#/components/schemas/UserAchievementTarTypeUserOwn'
+        user:
+          $ref: '#/components/schemas/UserBasicInfo'
     UserAchievementTarTypeUserIdTarIdResponse:
       description: Schema definition for User Achievement Target Type User Id Target
       properties:
+        data:
+          $ref: '#/components/schemas/UserAchievementData'
+        challenge:
+          $ref: '#/components/schemas/UserAchievementChallenge'
         machine:
           $ref: '#/components/schemas/UserAchievementMachineTypeUser'
         own:
@@ -8064,6 +8223,9 @@ components:
     UserInfo:
       description: Schema definition for User Info
       properties:
+        billing_country_code:
+          type: string
+          nullable: true
         avatar:
           example: string
           type: string
@@ -8867,7 +9029,10 @@ components:
               type: integer
             joined_date:
               type: string
-            linkedin: {}
+            linkedin:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
             name:
               type: string
             next_rank:
@@ -8911,9 +9076,30 @@ components:
                   type: integer
             timezone:
               type: string
-            twitter: {}
-            university: {}
-            university_name: {}
+            twitter:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+            university:
+              type: object
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+                country:
+                  type: string
+                logo_thumb_url:
+                  type: string
+                users_count:
+                  type: integer
+              additionalProperties: true
+            university_name:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
             user_bloods:
               type: integer
             user_follows:
@@ -8963,8 +9149,14 @@ components:
           type: string
         description:
           type: string
-        facebook: {}
-        twitter: {}
+        facebook:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
+        twitter:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         discord:
           type: string
         is_respected: {}
@@ -8974,13 +9166,19 @@ components:
           properties:
             id:
               type: integer
-            avatar_thumb: {}
+            avatar_thumb:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
             name:
               type: string
           additionalProperties: true
         can_delete_avatar:
           type: boolean
-        cover_image_url: {}
+        cover_image_url:
+          type: string
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         points:
           type: integer
         public:
@@ -9175,6 +9373,17 @@ components:
         stars: {}
     UserChallengeSubmissionsSourceSubmissionChallengesItem:
       description: A submitted challenge.
+      type: object
+      properties:
+        avatar_url:
+          type: string
+          nullable: true
+        category:
+          type: string
+        difficulty: {}
+        name: {}
+        status: {}
+        type: {}
     UserChallengeSubmissionsSourceResponse:
       description: User challenge submissions.
       type: object
@@ -9207,7 +9416,11 @@ components:
       description: An invoice in the subscription billing history.
       type: object
       properties:
-        amount: {}
+        amount:
+          type: integer
+          format: int64
+          nullable: true
+          x-go-type-skip-optional-pointer: false
         date:
           type: string
         description:
@@ -9263,8 +9476,94 @@ components:
               type: string
             last:
               type: string
-            next: {}
-            prev: {}
+            next:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+            prev:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+    SubscriptionBillingDetails:
+      type: object
+      properties:
+        billing_first_name:
+          type: string
+        billing_last_name:
+          type: string
+        billing_address1:
+          type: string
+        billing_city:
+          type: string
+        billing_state:
+          type: string
+          nullable: true
+        billing_postal_code:
+          type: string
+        billing_country:
+          type: string
+        billing_vat_number:
+          type: string
+          nullable: true
+    SubscriptionPaymentMethod:
+      type: object
+      properties:
+        type:
+          type: string
+        card_type:
+          type: string
+        last_four:
+          type: string
+        exp_month: {}
+        exp_year: {}
+    SubscriptionBillingInfo:
+      type: object
+      properties:
+        billing_details:
+          $ref: '#/components/schemas/SubscriptionBillingDetails'
+        payment_method:
+          $ref: '#/components/schemas/SubscriptionPaymentMethod'
+    SourceSubscriptionThreeDSecureToken:
+      description: 3-D Secure token for the subscription payment.
+      type: object
+      properties:
+        type: {}
+        id: {}
+    SubscriptionPaymentFields:
+      type: object
+      properties:
+        billing_token:
+          type: string
+        idempotency_key:
+          type: string
+        payment_method:
+          type: string
+        three_d_secure_action_result_token_id:
+          $ref: '#/components/schemas/SourceSubscriptionThreeDSecureToken'
+    SubscriptionBillingUpdateRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/SubscriptionBillingDetails'
+        - $ref: '#/components/schemas/SubscriptionPaymentFields'
+        - type: object
+          properties:
+            three_d_secure_action_token_id:
+              type: string
+    SubscriptionPaymentError:
+      type: object
+      properties:
+        error_code:
+          type: string
+        message:
+          type: string
+        token:
+          type: string
+          description: Token for an additional payment verification step.
+    SubscriptionBillingUpdateResult:
+      type: object
+      properties:
+        payment_method:
+          $ref: '#/components/schemas/SubscriptionPaymentMethod'
     SubscriptionCancellationReasonsSourceCategoriesItem:
       description: A cancellation reason category and its options.
       type: object
@@ -9310,7 +9609,11 @@ components:
               type: array
               items:
                 type: string
-            annualUpgrade: {}
+            annualUpgrade:
+              type: object
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+              additionalProperties: true
             createdAt: {}
             currentPlan:
               type: object
@@ -9318,7 +9621,10 @@ components:
                 name:
                   type: string
                 pricing: {}
-                recurlyPlan: {}
+                recurlyPlan:
+                  type: string
+                  nullable: true
+                  x-go-type-skip-optional-pointer: false
                 type:
                   type: string
             endsAt: {}
@@ -9327,7 +9633,10 @@ components:
             pausedAt: {}
             renewsAt: {}
             resumeAt: {}
-            state: {}
+            state:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
             upgrades:
               type: array
               items:
@@ -9336,6 +9645,8 @@ components:
                   entitlements:
                     type: object
                     properties:
+                      summary:
+                        type: string
                       content:
                         type: object
                         properties:
@@ -9373,6 +9684,10 @@ components:
                     properties:
                       currency:
                         type: string
+                      tax_rate:
+                        type: number
+                      tax_included:
+                        type: boolean
                       per_period:
                         type: integer
                       setup:
@@ -9388,7 +9703,11 @@ components:
               type: array
               items:
                 type: string
-            annualUpgrade: {}
+            annualUpgrade:
+              type: object
+              nullable: true
+              x-go-type-skip-optional-pointer: false
+              additionalProperties: true
             createdAt: {}
             currentPlan:
               type: object
@@ -9396,7 +9715,10 @@ components:
                 name:
                   type: string
                 pricing: {}
-                recurlyPlan: {}
+                recurlyPlan:
+                  type: string
+                  nullable: true
+                  x-go-type-skip-optional-pointer: false
                 type:
                   type: string
             endsAt: {}
@@ -9405,10 +9727,28 @@ components:
             pausedAt: {}
             renewsAt: {}
             resumeAt: {}
-            state: {}
+            state:
+              type: string
+              nullable: true
+              x-go-type-skip-optional-pointer: false
             upgrades:
               type: array
               items: {}
+    SubscriptionPurchaseRequest:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/SubscriptionBillingDetails'
+        - $ref: '#/components/schemas/SubscriptionPaymentFields'
+        - type: object
+          properties:
+            plan_code:
+              type: string
+            currency:
+              type: string
+            coupon_code:
+              type: string
+            gift_card_code:
+              type: string
     SubscriptionRecentlyUpdatedSourceResponse:
       description: Subscription recently updated.
       type: object
@@ -9798,12 +10138,6 @@ components:
         publish:
           type: boolean
           description: Whether to share the feedback publicly.
-    SourceSubscriptionThreeDSecureToken:
-      description: 3-D Secure token for the subscription payment.
-      type: object
-      properties:
-        type: {}
-        id: {}
     SourceSubscriptionUpgradeRequest:
       description: Subscription upgrade.
       type: object
@@ -9903,6 +10237,12 @@ components:
           $ref: '#/components/headers/XRateLimitHeader'
         x-ratelimit-remaining:
           $ref: '#/components/headers/XRateLimitRemainingHeader'
+    ContentForbidden:
+      description: The account does not have access to this content.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
     ChallengeInfoChallengeResponse:
       content:
         application/json:
@@ -9974,6 +10314,12 @@ components:
           $ref: '#/components/headers/XRateLimitHeader'
         x-ratelimit-remaining:
           $ref: '#/components/headers/XRateLimitRemainingHeader'
+    ChallengeSuggestionsForbidden:
+      description: Challenge suggestions require VIP+ or Pro access.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Generic400Message'
     ChallengeWriteupResponse:
       content:
         application/json:
@@ -10512,6 +10858,12 @@ components:
           $ref: '#/components/headers/XRateLimitHeader'
         x-ratelimit-remaining:
           $ref: '#/components/headers/XRateLimitRemainingHeader'
+    ActiveSeasonMachineNotFound:
+      description: No active machine was found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
     SeasonMachinesResponse:
       content:
         application/json:
@@ -11079,6 +11431,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/PublicProfileBadgesSourceResponse'
+    PublicProfileNotFound:
+      description: The public profile or requested results were not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Message'
     PublicProfileChallengeProgressSourceResponse:
       description: Public profile challenge progress.
       content:
@@ -11225,6 +11583,24 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SubscriptionBillingHistorySourceResponse'
+    SubscriptionBillingInfoResponse:
+      description: Billing details and current payment method.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscriptionBillingInfo'
+    SubscriptionPaymentErrorResponse:
+      description: Payment error or additional verification required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscriptionPaymentError'
+    SubscriptionBillingUpdateResultResponse:
+      description: Updated payment method.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscriptionBillingUpdateResult'
     SubscriptionCancellationReasonsSourceResponse:
       description: Subscription cancellation reasons.
       content:
@@ -11292,6 +11668,13 @@ components:
             type: object
       description: use containerable_id
       required: true
+    ContentLifecycleDispatchRequest:
+      description: Content and event identifiers.
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ContentLifecycleDispatchRequest'
     MultiOwnRequest:
       content:
         application/json:
@@ -11355,6 +11738,20 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/SourceProlabResetRequest'
+    SubscriptionBillingUpdateRequest:
+      description: Updated payment method and billing details.
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscriptionBillingUpdateRequest'
+    SubscriptionPurchaseRequest:
+      description: Subscription plan, currency and payment details.
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscriptionPurchaseRequest'
     SourceChallengeRateRequest:
       description: Challenge rate.
       content:
