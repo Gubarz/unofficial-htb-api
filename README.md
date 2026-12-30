@@ -2,7 +2,9 @@
 
 Unofficial, community-maintained OpenAPI specs for Hack The Box platform APIs.
 
-[Interactive docs (Swagger UI)](https://gubarz.github.io/unofficial-htb-api/)
+[Unofficial Hack The Box API documentation](https://gubarz.github.io/unofficial-htb-api/)
+
+Search [Labs v4](https://gubarz.github.io/unofficial-htb-api/) and [Labs v5](https://gubarz.github.io/unofficial-htb-api/v5.html) by method, path or topic. Select **Other APIs** for CTF, Core and Experience. The interactive reference uses Swagger UI.
 
 ## Why This Exists
 
@@ -73,7 +75,8 @@ openapi/v4/paths/*.yaml            # v4 path operations
 openapi/v5/openapi.yaml            # v5 root spec
 openapi/v5/paths/*.yaml            # v5 path operations
 openapi/v5/components/**/*.yaml    # shared v5 schemas/responses
-docs/index.html                    # hosted Swagger UI
+website/                           # documentation generator and UI source
+website/dist/                      # generated Pages artifact (ignored)
 docs/openapi.v4.yaml               # bundled v4 spec for docs/codegen
 docs/openapi.v5.yaml               # bundled v5 spec for docs/codegen
 ```
@@ -91,9 +94,15 @@ redocly bundle openapi@v4 --output openapi.v4.yaml
 redocly bundle openapi@v5 --output openapi.v5.yaml
 ```
 
-4. Open the hosted docs for visual checks:
+4. To preview the documentation from the published bundles in `docs/`, use Node.js 24 and run the following from the repository root.
 
-- https://gubarz.github.io/unofficial-htb-api/
+```bash
+npm --prefix website ci --ignore-scripts
+npm --prefix website run build
+python3 -m http.server 4173 --bind 127.0.0.1 --directory website/dist
+```
+
+Open [the local preview](http://127.0.0.1:4173/). Each build replaces `website/dist/` and leaves the release bundles untouched. The page generator uses the tags and operations in each bundle to produce the search index, group pages and sitemap. Swagger UI and fonts are served locally. In a full API reference, select a sidebar link to jump to that group or open it in a new tab for a standalone reference.
 
 ## Use in API Tools
 
