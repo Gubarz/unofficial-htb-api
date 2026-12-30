@@ -63,7 +63,7 @@ paths:
         - Machines
   /machines:
     get:
-      description: Machines
+      description: List machines.
       operationId: getMachines
       parameters:
         - $ref: '#/components/parameters/PerPage'
@@ -77,6 +77,7 @@ paths:
         - $ref: '#/components/parameters/SortType'
         - $ref: '#/components/parameters/Free'
         - $ref: '#/components/parameters/Todo'
+        - $ref: '#/components/parameters/ContentTags'
         - $ref: '#/components/parameters/SpTier'
       responses:
         '200':
@@ -6609,7 +6610,7 @@ components:
       schema:
         type: integer
     State:
-      description: Filter by state. You can provide multiple values. For example, state=active&state=retired.
+      description: Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
       explode: true
       in: query
       name: state
@@ -6717,6 +6718,25 @@ components:
           - 1
         format: int
         type: integer
+    ContentTags:
+      name: tags
+      in: query
+      description: Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+      style: form
+      explode: true
+      schema:
+        x-go-type-skip-optional-pointer: false
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            type: integer
+      example:
+        tags[7][]:
+          - 12
+          - 34
+        tags[9][]:
+          - 56
     SpTier:
       description: Filter by StartingPoint Tier (tier + 1), ie if you want StartingPoint 0 machines you use spTier=1
       explode: true
@@ -6789,6 +6809,7 @@ components:
           - machine
           - challenge
           - sherlock
+          - writeup
         type: string
     SeasonId:
       in: path

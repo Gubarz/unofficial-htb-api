@@ -99,10 +99,14 @@ paths:
         - Badges
   /challenge/activity/{challengeId}:
     get:
-      description: Provides a list of users that have completed the challenge
+      description: List challenge activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
       operationId: getChallengeActivity
       parameters:
         - $ref: '#/components/parameters/ChallengeId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/ReviewSortBy'
+        - $ref: '#/components/parameters/SortType'
       responses:
         '200':
           $ref: '#/components/responses/ChallengeActivityResponse'
@@ -241,7 +245,7 @@ paths:
         - Challenges
   /challenges:
     get:
-      description: Porivdes a list of challenges with limited challenge info
+      description: List challenges.
       operationId: getChallenges
       parameters:
         - $ref: '#/components/parameters/Page'
@@ -254,6 +258,7 @@ paths:
         - $ref: '#/components/parameters/Keyword'
         - $ref: '#/components/parameters/Category'
         - $ref: '#/components/parameters/Todo'
+        - $ref: '#/components/parameters/ContentTags'
       responses:
         '200':
           $ref: '#/components/responses/ChallengeListResponse'
@@ -442,10 +447,14 @@ paths:
         - Home
   /machine/activity/{machineId}:
     get:
-      description: Retrieves information related to /machine/activity/{machine id}
+      description: List machine activity. The Labs profile sends the shared pagination and sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`. The activity feed may return the same rows across pages and sort directions.
       operationId: getMachineActivity
       parameters:
         - $ref: '#/components/parameters/MachineId'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/ReviewSortBy'
+        - $ref: '#/components/parameters/SortType'
       responses:
         '200':
           $ref: '#/components/responses/MachineActivityMachineIdResponse'
@@ -901,6 +910,14 @@ paths:
     get:
       description: Retrieves information related to /rankings/users
       operationId: getRankingsUsers
+      parameters:
+        - in: query
+          name: vip
+          description: Set to 1 for the VIP ranking. Omit for the general ranking.
+          schema:
+            type: integer
+            enum:
+              - 1
       responses:
         '200':
           $ref: '#/components/responses/RankingsUsersResponse'
@@ -916,6 +933,10 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ProductId'
         - $ref: '#/components/parameters/ReviewProductPath'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/ReviewSortBy'
+        - $ref: '#/components/parameters/SortType'
       responses:
         '200':
           $ref: '#/components/responses/ReviewProductPaginatedResponse'
@@ -1023,7 +1044,7 @@ paths:
         - Season
   /season/{leaderboard}/leaderboard:
     get:
-      description: Get /season/players/leaderboard
+      description: List players or teams in the selected season.
       operationId: getSeasonLeaderboard
       parameters:
         - $ref: '#/components/parameters/Leaderboard'
@@ -1031,12 +1052,27 @@ paths:
           name: season
           schema:
             type: string
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PerPage'
+        - $ref: '#/components/parameters/Keyword'
+        - in: query
+          name: country
+          description: Two-letter country code.
+          schema:
+            type: string
+            example: US
+        - in: query
+          name: league_rank
+          description: Lowercase league tier.
+          schema:
+            type: string
+            example: bronze
       responses:
         '200':
           $ref: '#/components/responses/SeasonPlayersLeaderboardResponse'
         '400':
           $ref: '#/components/responses/GenericError'
-      summary: Season Leaderboar
+      summary: Season leaderboard
       tags:
         - Season
   /season/{leaderboard}/leaderboard/top/{seasonId}:
@@ -1057,7 +1093,7 @@ paths:
         - Season
   /sherlocks:
     get:
-      description: Retrieve a list of Sherlock instances.
+      description: List Sherlocks.
       operationId: getSherlocks
       parameters:
         - $ref: '#/components/parameters/SortType'
@@ -1067,6 +1103,8 @@ paths:
         - $ref: '#/components/parameters/Category'
         - $ref: '#/components/parameters/Keyword'
         - $ref: '#/components/parameters/Status'
+        - $ref: '#/components/parameters/Todo'
+        - $ref: '#/components/parameters/ContentTags'
         - $ref: '#/components/parameters/PerPage'
         - $ref: '#/components/parameters/Page'
       responses:
@@ -3159,13 +3197,6 @@ components:
       required: true
       schema:
         type: integer
-    ChallengeSlug:
-      description: ID or Name of the product
-      in: path
-      name: challengeSlug
-      required: true
-      schema:
-        type: string
     Page:
       description: Page number
       in: query
@@ -3182,6 +3213,39 @@ components:
         maximum: 100
         minimum: 5
         type: integer
+    ReviewSortBy:
+      description: Review fields in sort priority order. Repeat the key for multiple fields.
+      in: query
+      name: sort_by[]
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          type: string
+          enum:
+            - created_at
+            - stars
+            - helpful_reviews_count
+      example:
+        - created_at
+    SortType:
+      description: Sort type (asc or desc)
+      in: query
+      name: sort_type
+      required: false
+      schema:
+        enum:
+          - asc
+          - desc
+        type: string
+    ChallengeSlug:
+      description: ID or Name of the product
+      in: path
+      name: challengeSlug
+      required: true
+      schema:
+        type: string
     Status:
       description: Omit for both
       in: query
@@ -3193,7 +3257,7 @@ components:
           - complete
         type: string
     State:
-      description: Filter by state. You can provide multiple values. For example, state=active&state=retired.
+      description: Filter by state, for example `state=active`. The Labs UI omits state for all content and uses `todo=1` instead for favorites.
       explode: true
       in: query
       name: state
@@ -3213,23 +3277,12 @@ components:
       required: false
       schema:
         enum:
-          - release-date
+          - release_date
           - name
           - category_name
-          - user-owns
-          - system-owns
+          - solves
           - rating
-          - user-difficulty
-        type: string
-    SortType:
-      description: Sort type (asc or desc)
-      in: query
-      name: sort_type
-      required: false
-      schema:
-        enum:
-          - asc
-          - desc
+          - user_difficulty
         type: string
     Difficulty:
       description: Filter by difficulty level
@@ -3278,6 +3331,25 @@ components:
           - 1
         format: int
         type: integer
+    ContentTags:
+      name: tags
+      in: query
+      description: Filter retired content by tag IDs. Use the full query key `tags[<categoryId>][]` for each numeric tag category. Each tag ID repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+      style: form
+      explode: true
+      schema:
+        x-go-type-skip-optional-pointer: false
+        type: object
+        additionalProperties:
+          type: array
+          items:
+            type: integer
+      example:
+        tags[7][]:
+          - 12
+          - 34
+        tags[9][]:
+          - 56
     Product:
       description: Select vpn server
       in: query
@@ -3346,21 +3418,23 @@ components:
         example: hack
         type: string
     SearchTags:
-      description: Search Term
+      description: Pass the selected search category as a JSON array in a single query value.
       in: query
       name: tags
       required: false
-      schema:
-        items:
-          enum:
-            - machines
-            - challenges
-            - users
-            - teams
-          type: string
-        maxItems: 1
-        minItems: 1
-        type: array
+      content:
+        application/json:
+          schema:
+            items:
+              enum:
+                - machines
+                - challenges
+                - users
+                - teams
+              type: string
+            maxItems: 1
+            minItems: 1
+            type: array
     SeasonId:
       description: ID of the Season
       in: path
@@ -3400,7 +3474,8 @@ components:
       schema:
         enum:
           - solves
-          - category
+          - category_name
+          - release_date
           - rating
           - name
         type: string
@@ -4351,6 +4426,7 @@ components:
         from:
           example: 1
           type: integer
+          nullable: true
         last_page:
           example: 11
           type: integer
@@ -4365,6 +4441,7 @@ components:
         to:
           example: 15
           type: integer
+          nullable: true
         total:
           example: 162
           type: integer
