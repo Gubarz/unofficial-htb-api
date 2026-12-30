@@ -2,20 +2,23 @@
   "use strict";
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
+  // When reading the build from disk, directory URLs open a file listing.
+  if (location.protocol === "file:") {
+    for (const link of $$('a[href="./"], a[href="../"]')) link.href = pages.v4;
+  }
   const group = document.documentElement.dataset.group;
   const groups = $$(".group");
   const tags = groups.map((a) => a.dataset.tag);
   const directory = $("#directory"),
     query = $("#query"),
     list = $("#matches");
-  const menus = $$("details");
+  const menus = $$("details.menu, #directory");
   function dismiss(except) {
     for (const menu of menus) if (menu !== except) menu.open = false;
   }
   for (const menu of menus)
     menu.addEventListener("toggle", () => {
       if (menu.open) dismiss(menu);
-      if (menu === directory && menu.open) list.scrollTop = 0;
     });
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".menu,.lookup")) dismiss();
@@ -28,33 +31,76 @@
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, " ")
       .trim();
-  const rows = $$(".match").map((a) => [
-    a,
-    clean(
-      [...a.children].map((item) => item.textContent).join(" ") +
-        " " +
-        a.dataset.topic +
-        " " +
-        decodeURIComponent(a.hash),
-    ),
-  ]);
-  function filter() {
-    const terms = query.value
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter(Boolean);
-    let count = 0;
-    for (const [row, words] of rows) {
-      row.hidden = !terms.every((t) => words.includes(t));
-      if (!row.hidden) count++;
+  // Classic scripts also work when readers open the build directly from disk.
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+  function buildRows() {
+    return directory.dataset.versions.split(" ").flatMap((key) => {
+      const { name, entries } = window.endpointIndex[key];
+      return entries.map(({ method, path, id, summary, tags, aliases }) => {
+        const local = key === document.documentElement.dataset.api && (!group || tags.includes(group));
+        const tag = local && group ? group : tags[0];
+        const link = document.createElement("a");
+        link.className = "match " + method;
+        link.href =
+          (local ? "" : pages[key]) + "#/" + encodeURIComponent(tag) + "/" + encodeURIComponent(id);
+        for (const [element, value] of [
+          ["b", method.toUpperCase()],
+          ["code", path],
+          ["span", summary],
+          ["small", name],
+        ]) {
+          const child = document.createElement(element);
+          child.textContent = value;
+          link.append(child);
+        }
+        return {
+          link,
+          id: id.toLowerCase(),
+          words: clean([method, path, id, summary, name, ...tags, ...aliases].join(" ")),
+        };
+      });
+    });
+  }
+  let index;
+  function loadIndex() {
+    if (!index) {
+      $("#count").textContent = "Loading endpoints…";
+      index = loadScript(directory.dataset.src)
+        .then(buildRows)
+        .catch(() => {
+          index = null;
+          $("#count").textContent = "Couldn’t load endpoints. Reopen to retry.";
+        });
     }
-    $("#none").hidden = !!count;
-    $("#count").textContent = count + " endpoint" + (count === 1 ? "" : "s");
+    return index;
+  }
+  async function filter() {
+    const rows = await loadIndex();
+    if (!rows || !directory.open) return;
+    const terms = clean(query.value).split(" ");
+    const results = rows.filter(({ words }) => terms.every((term) => words.includes(term)));
+    // A complete operation ID should win over another ID with the same prefix.
+    if (terms[0]) results.sort((a, b) => Number(terms.includes(b.id)) - Number(terms.includes(a.id)));
+    list.replaceChildren(...results.map((row) => row.link));
+    $("#none").hidden = results.length > 0;
+    $("#count").textContent = results.length + (results.length === 1 ? " endpoint" : " endpoints");
     list.scrollTop = 0;
   }
+  directory.addEventListener("toggle", () => {
+    if (directory.open) filter();
+    else list.replaceChildren();
+  });
   query.addEventListener("input", () => {
-    filter();
-    directory.open = true;
+    if (directory.open) filter();
+    else directory.open = true;
   });
   query.addEventListener("click", () => (directory.open = true));
   query.addEventListener("focus", () => (directory.open = true));
@@ -62,13 +108,12 @@
     directory.open = false;
     directory.querySelector("summary").focus();
   };
-  document.addEventListener("keydown", (e) => {
+  document.addEventListener("keydown", async (e) => {
     if (e.key === "Escape" && menus.some((m) => m.open)) {
       e.preventDefault();
       const open = menus.find((m) => m.open);
       if (open === directory) {
         query.value = "";
-        filter();
       }
       open.querySelector("summary").focus();
       dismiss();
@@ -85,13 +130,15 @@
       directory.open = true;
     } else if (e.target === query && e.key === "Enter") {
       e.preventDefault();
-      list.querySelector("a:not([hidden])")?.click();
+      if (!list.firstChild) await filter();
+      list.querySelector("a")?.click();
     } else if (
       (e.target === query || e.target.closest(".match")) &&
       ["ArrowDown", "ArrowUp"].includes(e.key)
     ) {
       e.preventDefault();
-      const visible = rows.filter(([a]) => !a.hidden).map(([a]) => a);
+      if (!list.firstChild) await filter();
+      const visible = [...list.children];
       const next = visible.indexOf(e.target) + (e.key === "ArrowDown" ? 1 : -1);
       (visible[next] || query).focus();
     }
@@ -127,6 +174,7 @@
   }
   if (!group) current(tags[0]);
   const mast = $(".mast");
+  const fallback = $("#static-reference");
   let jumpId = 0;
   function reveal(hash) {
     if (!hash.startsWith("#/")) return;
@@ -178,7 +226,6 @@
       if (location.hash !== hash) history.pushState(null, "", hash);
       reveal(hash);
       query.value = "";
-      filter();
     }
   }
   $("#groups").addEventListener("click", follow);
@@ -187,6 +234,8 @@
     if (window.ui) reveal(location.hash);
   });
   function ready() {
+    // Keep the HTML usable until Swagger actually renders its first group.
+    fallback.hidden = true;
     // Keep the provenance visible when the authorization dialog covers the page.
     const authNotice = new MutationObserver(() => {
       const content = $("#swagger-ui .dialog-ux .modal-ux-content");
@@ -274,13 +323,166 @@
     ready();
   });
   loaded.observe($("#swagger-ui"), { childList: true, subtree: true });
+  // The parameters component is mounted only when an endpoint opens.
+  // Keep examples entirely separate from Swagger's editable "Try it out" state.
+  function examplePlugin({ React }) {
+    const h = React.createElement;
+    const copyPath = $("#api-copy path").getAttribute("d");
+    const languages = fallback.dataset.languages?.split(" ");
+    const examples = new Map();
+    for (const row of fallback.querySelectorAll("[data-example]"))
+      examples.set(row.dataset.operation, null);
+    for (const sample of fallback.querySelectorAll("pre[data-language]")) {
+      const id = sample.closest("[data-operation]").dataset.operation;
+      if (!examples.has(id)) examples.set(id, {});
+      examples.get(id)[sample.dataset.language] = sample.textContent;
+    }
+    // Share a single request across operations. Opening an endpoint or using
+    // search alone should never download the code samples.
+    let download;
+    async function loadExamples() {
+      download ??= loadScript(fallback.dataset.examples);
+      try {
+        await download;
+        if (!window.requestExamples) throw new Error("Missing request examples");
+        return window.requestExamples;
+      } catch (error) {
+        download = null;
+        throw error;
+      }
+    }
+    function Example({ id }) {
+      const [codes, setCodes] = React.useState(() => examples.get(id));
+      const [loading, setLoading] = React.useState(false);
+      const [failed, setFailed] = React.useState(false);
+      const [language, setLanguage] = React.useState("cURL");
+      const [open, setOpen] = React.useState(false);
+      const [status, setStatus] = React.useState("");
+      const code = React.useRef();
+      const timer = React.useRef();
+      React.useEffect(() => () => clearTimeout(timer.current), []);
+      async function requestExample(copy = false) {
+        clearTimeout(timer.current);
+        setStatus("");
+        let samples = codes;
+        if (!samples) {
+          setLoading(true);
+          setFailed(false);
+          try {
+            samples = (await loadExamples()).get(id);
+            if (!samples) throw new Error("Missing example for " + id);
+            setCodes(samples);
+          } catch {
+            setFailed(true);
+            return;
+          } finally {
+            setLoading(false);
+          }
+        }
+        if (!copy) {
+          setOpen(true);
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(samples[language]);
+          setStatus("Copied");
+        } catch {
+          setOpen(true);
+          requestAnimationFrame(() => {
+            if (!code.current) return;
+            const range = document.createRange();
+            range.selectNodeContents(code.current);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+          });
+          setStatus("Selected");
+        }
+        timer.current = setTimeout(() => setStatus(""), 1800);
+      }
+      return h(
+        "div",
+        { className: "request-example" },
+        h(
+          "div",
+          { className: "example-controls" },
+          h(
+            "button",
+            {
+              type: "button",
+              className: "example-toggle",
+              "aria-expanded": open,
+              disabled: loading,
+              onClick: () => (open ? setOpen(false) : requestExample()),
+            },
+            h("span", null, "Request "),
+            "example",
+          ),
+          h(
+            "select",
+            {
+              "aria-label": "Example language",
+              value: language,
+              disabled: loading,
+              onChange: (e) => {
+                setLanguage(e.target.value);
+                requestExample();
+              },
+            },
+            (languages ?? Object.keys(codes)).map((name) => h("option", { key: name }, name)),
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "example-copy",
+              disabled: loading,
+              onClick: () => requestExample(true),
+              "aria-label": status || "Copy as " + language,
+            },
+            h(
+              "svg",
+              {
+                viewBox: "0 0 24 24",
+                className: "ico",
+                "aria-hidden": true,
+                fill: "none",
+                stroke: "currentColor",
+                strokeWidth: 1.8,
+                strokeLinecap: "round",
+                strokeLinejoin: "round",
+              },
+              h("path", { d: copyPath }),
+            ),
+            h("span", { "aria-live": "polite" }, status || "Copy"),
+          ),
+        ),
+        loading && h("p", { role: "status" }, "Loading examples…"),
+        failed && h("p", { role: "alert" }, "Couldn’t load examples. Try again."),
+        open && h("pre", { ref: code, tabIndex: 0 }, codes[language]),
+      );
+    }
+    return {
+      wrapComponents: {
+        parameters: (Original) => (props) => {
+          const id = props.operation.get("operationId");
+          return h(
+            React.Fragment,
+            null,
+            examples.has(id) && h(Example, { key: id, id }),
+            h(Original, props),
+          );
+        },
+      },
+    };
+  }
   window.ui = SwaggerUIBundle({
+    plugins: [examplePlugin],
     spec,
     dom_id: "#swagger-ui",
     deepLinking: true,
     validatorUrl: null,
     persistAuthorization: false,
-    docExpansion: "list",
+    docExpansion: group && fallback.querySelectorAll(".static-operation").length === 1 ? "full" : "list",
     defaultModelsExpandDepth: 0,
     tagsSorter: (a, b) => tags.indexOf(a) - tags.indexOf(b),
     presets: [SwaggerUIBundle.presets.apis],

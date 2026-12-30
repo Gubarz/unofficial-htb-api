@@ -8,6 +8,7 @@
     "@fontsource-variable/inter": "6.0.1",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
     "@fontsource-variable/sora": "6.0.1",
+    "@scalar/snippetz": "0.12.3",
     "swagger-ui-dist": "5.36.0",
     "yaml": "2.9.1"
   }

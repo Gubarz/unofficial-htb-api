@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { requestExample } from "./examples.mjs";
 import { renderPage } from "./template.mjs";
 
 const root = new URL("../docs/", import.meta.url);
@@ -49,6 +50,7 @@ function readAPI([key, name, suffix = key]) {
         op,
         parameters: [...(item.parameters ?? []), ...(op.parameters ?? [])],
       };
+      entry.example = requestExample(spec, entry);
       operations.push(entry);
       // Count a route once in search but include it in every tag shown by Swagger.
       for (const tag of op.tags) {
@@ -75,9 +77,29 @@ function readAPI([key, name, suffix = key]) {
     source,
     sections,
     operations,
+    // A single-group API is its own topic page and keeps the examples inline.
+    examplesFile: sections.length > 1 ? `assets/examples-${key}.js` : null,
     labs: key === "v4" || key === "v5",
-    file: key === "v4" ? "index.html" : key + ".html",
+    href: key === "v4" ? "" : key + ".html",
   };
+}
+
+// Match the sidebar order, keeping multi-tag operations searchable under
+// every tag without showing the same result twice.
+function searchIndex(api) {
+  const entries = new Map();
+  for (const { tag, label, entries: operations } of api.sections) {
+    for (const { method, path, op } of operations) {
+      const id = op.operationId;
+      if (!entries.has(id)) {
+        entries.set(id, { method, path, id, summary: op.summary ?? id, tags: [], aliases: [] });
+      }
+      const entry = entries.get(id);
+      entry.tags.push(tag);
+      if (label !== tag) entry.aliases.push(label);
+    }
+  }
+  return { name: api.name, entries: [...entries.values()] };
 }
 
 function copyAssets() {
@@ -103,8 +125,9 @@ function copyAssets() {
 const apis = versions.map(readAPI);
 const urls = new Set();
 function writePage(api, group) {
-  const file = group?.file ?? api.file;
-  const canonical = new URL(file === "index.html" ? "" : file, base).href;
+  const href = group?.file ?? api.href;
+  const file = href || "index.html";
+  const canonical = new URL(href, base).href;
   if (urls.has(canonical)) throw new Error(`Duplicate page: ${canonical}`);
   urls.add(canonical);
   writeFileSync(join(output, file), renderPage({ api, apis, group, canonical }));
@@ -113,9 +136,23 @@ function writePage(api, group) {
 // Only dist/ is disposable. Preserve the release bundles byte for byte.
 rmSync(output, { recursive: true, force: true });
 copyAssets();
+const directory = Object.fromEntries(apis.map((api) => [api.key, searchIndex(api)]));
+writeFileSync(
+  join(output, "assets", "search.js"),
+  `window.endpointIndex=${JSON.stringify(directory)};\n`,
+);
 for (const api of apis) {
   cpSync(api.source, join(output, api.filename));
   writeFileSync(join(output, "assets", api.key + ".js"), `window.bundle=${JSON.stringify(api.spec)};\n`);
+  if (api.examplesFile) {
+    const examples = api.operations
+      .filter((entry) => entry.example)
+      .map((entry) => [entry.op.operationId, entry.example]);
+    writeFileSync(
+      join(output, api.examplesFile),
+      `window.requestExamples=new Map(${JSON.stringify(examples)});\n`,
+    );
+  }
   writePage(api);
   // Single-group APIs already have a dedicated URL.
   if (api.sections.length > 1) {
