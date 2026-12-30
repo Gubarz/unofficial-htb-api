@@ -1,0 +1,14 @@
+{
+  "name": "unofficial-htb-api-docs",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/sora": "6.0.1",
+    "swagger-ui-dist": "5.36.0",
+    "yaml": "2.9.1"
+  }
+}
