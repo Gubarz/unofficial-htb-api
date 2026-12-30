@@ -1,5 +1,5 @@
 get:
-  description: Porivdes a list of challenges with limited challenge info
+  description: List challenges.
   operationId: getChallenges
   parameters:
     - $ref: ../components/parameters/Page.yaml
@@ -12,6 +12,7 @@ get:
     - $ref: ../components/parameters/Keyword.yaml
     - $ref: ../components/parameters/Category.yaml
     - $ref: ../components/parameters/Todo.yaml
+    - $ref: ../components/parameters/ContentTags.yaml
   responses:
     '200':
       $ref: ../components/responses/ChallengeListResponse.yaml

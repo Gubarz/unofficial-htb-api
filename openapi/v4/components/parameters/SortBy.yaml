@@ -4,11 +4,10 @@ name: sort_by
 required: false
 schema:
   enum:
-    - release-date
+    - release_date
     - name
     - category_name
-    - user-owns
-    - system-owns
+    - solves
     - rating
-    - user-difficulty
+    - user_difficulty
   type: string

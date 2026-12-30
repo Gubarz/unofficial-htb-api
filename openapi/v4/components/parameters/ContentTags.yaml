@@ -1,0 +1,18 @@
+name: tags
+in: query
+description: >-
+  Filter retired content by tag IDs. Use the full query key
+  `tags[<categoryId>][]` for each numeric tag category. Each tag ID
+  repeats the same key, for example `tags[7][]=12&tags[7][]=34`.
+style: form
+explode: true
+schema:
+  x-go-type-skip-optional-pointer: false
+  type: object
+  additionalProperties:
+    type: array
+    items:
+      type: integer
+example:
+  'tags[7][]': [12, 34]
+  'tags[9][]': [56]

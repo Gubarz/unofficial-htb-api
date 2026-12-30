@@ -1,6 +1,6 @@
 description: >-
-  Filter by state. You can provide multiple values. For example,
-  state=active&state=retired.
+  Filter by state, for example `state=active`. The Labs UI omits state
+  for all content and uses `todo=1` instead for favorites.
 explode: true
 in: query
 name: state

@@ -1,8 +1,15 @@
 get:
-  description: Retrieves information related to /machine/activity/{machine id}
+  description: >-
+    List machine activity. The Labs profile sends the shared pagination and
+    sorting fields, including `per_page=15&sort_type=desc&sort_by[]=created_at`.
+    The activity feed may return the same rows across pages and sort directions.
   operationId: getMachineActivity
   parameters:
     - $ref: ../components/parameters/MachineId.yaml
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PerPage.yaml
+    - $ref: ../components/parameters/ReviewSortBy.yaml
+    - $ref: ../components/parameters/SortType.yaml
   responses:
     '200':
       $ref: ../components/responses/MachineActivityMachineIdResponse.yaml

@@ -1,5 +1,5 @@
 get:
-  description: Get /season/players/leaderboard
+  description: List players or teams in the selected season.
   operationId: getSeasonLeaderboard
   parameters:
     - $ref: ../components/parameters/Leaderboard.yaml
@@ -7,11 +7,26 @@ get:
       name: season
       schema:
         type: string
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PerPage.yaml
+    - $ref: ../components/parameters/Keyword.yaml
+    - in: query
+      name: country
+      description: Two-letter country code.
+      schema:
+        type: string
+        example: US
+    - in: query
+      name: league_rank
+      description: Lowercase league tier.
+      schema:
+        type: string
+        example: bronze
   responses:
     '200':
       $ref: ../components/responses/SeasonPlayersLeaderboardResponse.yaml
     '400':
       $ref: ../components/responses/GenericError.yaml
-  summary: Season Leaderboar
+  summary: Season leaderboard
   tags:
     - Season

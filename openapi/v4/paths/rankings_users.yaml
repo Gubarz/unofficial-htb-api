@@ -1,6 +1,14 @@
 get:
   description: Retrieves information related to /rankings/users
   operationId: getRankingsUsers
+  parameters:
+    - in: query
+      name: vip
+      description: Set to 1 for the VIP ranking. Omit for the general ranking.
+      schema:
+        type: integer
+        enum:
+          - 1
   responses:
     '200':
       $ref: ../components/responses/RankingsUsersResponse.yaml

@@ -4,6 +4,10 @@ get:
   parameters:
     - $ref: ../components/parameters/ProductId.yaml
     - $ref: ../components/parameters/ReviewProductPath.yaml
+    - $ref: ../components/parameters/Page.yaml
+    - $ref: ../components/parameters/PerPage.yaml
+    - $ref: ../components/parameters/ReviewSortBy.yaml
+    - $ref: ../components/parameters/SortType.yaml
   responses:
     '200':
       $ref: ../components/responses/ReviewProductPaginatedResponse.yaml

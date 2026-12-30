@@ -4,7 +4,8 @@ name: sort_by
 schema:
   enum:
     - solves
-    - category
+    - category_name
+    - release_date
     - rating
     - name
   type: string

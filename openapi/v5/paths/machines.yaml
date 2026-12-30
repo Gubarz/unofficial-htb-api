@@ -1,5 +1,5 @@
 get:
-  description: Machines 
+  description: List machines.
   operationId: getMachines
   parameters:
     - $ref: ../components/parameters/PerPage.yaml
@@ -13,6 +13,7 @@ get:
     - $ref: ../components/parameters/SortType.yaml
     - $ref: ../components/parameters/Free.yaml
     - $ref: ../components/parameters/Todo.yaml
+    - $ref: ../components/parameters/ContentTags.yaml
     - $ref: ../components/parameters/SpTier.yaml
   responses:
     '200':
